@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDR Dashboard — João Campos Ferreira</title>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --peach:            #FE7165;
+    --peach-soft:       #FF8D78;
+    --peach-light:      #FDBD9A;
+    --clementine:       #FFAA6C;
+    --peppermint:       #71C9C4;
+    --peppermint-soft:  #C3DEDF;
+    --peppermint-deep:  #48B1AB;
+    --bg-light:         #F2F2F2;
+    --bg-cream:         #F6F0E9;
+    --ink:              #051D2E;
+    --ink-soft:         #374858;
+    --ink-muted:        rgba(5, 29, 46, 0.55);
+    --rule:             rgba(5, 29, 46, 0.12);
+    --gradient-peach:   linear-gradient(135deg, #FE7165 0%, #FFAA6C 100%);
+    --gradient-peppermint: linear-gradient(135deg, #71C9C4 0%, #48B1AB 100%);
+    --font-sans: "General Sans", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-light);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────── */
+  header {
+    background: var(--ink);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--peach);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .logo-dot::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40%;
+    background: rgba(5, 29, 46, 0.28);
+    border-radius: 0 0 50px 50px;
+  }
+
+  .logo-wordmark {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .header-name {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .header-role {
+    color: var(--peach-light);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  /* ── HERO BANNER ─────────────────────────────────────── */
+  .hero {
+    background: var(--gradient-peach);
+    padding: 48px 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: 80px; top: 40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .hero-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 10px;
+  }
+
+  .hero-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 32px;
+  }
+
+  /* ── STATS ROW ───────────────────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 32px 48px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 24px 20px;
+    border: 1px solid var(--rule);
+  }
+
+  .stat-card.accent-peach {
+    background: var(--gradient-peach);
+    border-color: transparent;
+  }
+
+  .stat-card.accent-peppermint {
+    background: var(--gradient-peppermint);
+    border-color: transparent;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-card.accent-peach .stat-label,
+  .stat-card.accent-peppermint .stat-label {
+    color: rgba(255,255,255,0.75);
+  }
+
+  .stat-value {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .stat-card.accent-peach .stat-value,
+  .stat-card.accent-peppermint .stat-value {
+    color: #fff;
+  }
+
+  .stat-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+
+  .stat-card.accent-peach .stat-note,
+  .stat-card.accent-peppermint .stat-note {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .stat-unavailable {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  /* ── MAIN GRID ───────────────────────────────────────── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    padding: 0 48px 32px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid var(--rule);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 20px;
+  }
+
+  /* ── PIPELINE ────────────────────────────────────────── */
+  .pipeline-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pipeline-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pipeline-stage {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    width: 160px;
+    flex-shrink: 0;
+    text-transform: capitalize;
+  }
+
+  .pipeline-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-light);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .pipeline-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--peach);
+    transition: width 0.6s ease;
+  }
+
+  .pipeline-bar.mint { background: var(--peppermint); }
+  .pipeline-bar.cream { background: var(--clementine); }
+  .pipeline-bar.muted { background: var(--peppermint-soft); }
+
+  .pipeline-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    width: 30px;
+    text-align: right;
+  }
+
+  /* ── CHART CONTAINER ─────────────────────────────────── */
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+  }
+
+  /* ── EDITABLE SECTIONS ───────────────────────────────── */
+  .editable-area {
+    padding: 0 48px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .edit-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid var(--rule);
+  }
+
+  .edit-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .edit-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .edit-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--peppermint-deep);
+    background: var(--peppermint-soft);
+    padding: 3px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+
+  [contenteditable="true"] {
+    outline: none;
+    border-radius: 8px;
+    transition: background 0.2s;
+    min-height: 20px;
+  }
+
+  [contenteditable="true"]:hover {
+    background: var(--bg-cream);
+  }
+
+  [contenteditable="true"]:focus {
+    background: var(--bg-cream);
+    box-shadow: 0 0 0 2px var(--peppermint);
+  }
+
+  .pitch-text {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    padding: 8px;
+  }
+
+  /* ── NOTES SECTION ───────────────────────────────────── */
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .note-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .note-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--peach);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  .note-content {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .note-delete {
+    background: none;
+    border: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+
+  .note-delete:hover { opacity: 1; color: var(--peach); }
+
+  .add-note-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--peppermint-deep);
+    background: var(--peppermint-soft);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: var(--font-sans);
+  }
+
+  .add-note-btn:hover { background: #b3d8d7; }
+
+  /* ── SAVE INDICATOR ──────────────────────────────────── */
+  .save-bar {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 99px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    font-family: var(--font-sans);
+  }
+
+  .save-bar.visible { opacity: 1; }
+
+  /* ── FOOTER ──────────────────────────────────────────── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+
+  footer span:last-child { color: var(--peach-light); }
+
+  /* ── RESPONSIVE ──────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); padding: 24px; }
+    .main-grid { grid-template-columns: 1fr; padding: 0 24px 24px; }
+    .editable-area { padding: 0 24px 24px; }
+    header { padding: 20px 24px; }
+    .hero { padding: 32px 24px; }
+    footer { padding: 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span class="logo-wordmark">Coverflex</span>
+  </div>
+  <div class="header-right">
+    <div class="header-name">João Campos Ferreira</div>
+    <div class="header-role">SDR · Portuguese Market · Self Service</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">SDR Performance Dashboard</div>
+  <div class="hero-title">My pitch, my leads,<br>my wins.</div>
+  <div class="hero-sub">A living view of how I work — for Mário Tarouca and the team.</div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-row">
+  <div class="stat-card accent-peach">
+    <div class="stat-label">WON Customers</div>
+    <div class="stat-value">76</div>
+    <div class="stat-note">Contacts at Customer stage</div>
+  </div>
+  <div class="stat-card accent-peppermint">
+    <div class="stat-label">Total Contacts</div>
+    <div class="stat-value">647</div>
+    <div class="stat-note">Self service, ≤25 employees</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Avg. Days to WON</div>
+    <div class="stat-value" style="color:var(--peach)">1.9</div>
+    <div class="stat-note">From first to last contact</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Avg. Call Duration</div>
+    <div class="stat-value" style="font-size:20px; padding-top:10px; color:var(--ink-muted)">—</div>
+    <div class="stat-unavailable">Not yet available from HubSpot<br>(call object requires reauth)</div>
+  </div>
+</div>
+
+<!-- CHARTS + PIPELINE -->
+<div class="main-grid">
+
+  <!-- Pain Points Chart -->
+  <div class="card">
+    <div class="card-title">Top Pain Points Raised on Calls</div>
+    <div class="chart-wrap">
+      <canvas id="painChart"></canvas>
+    </div>
+    <p style="font-size:11px; color:var(--ink-muted); margin-top:12px;">Based on SDR/BDR Call Pain Points checkbox. Sample of 200 contacts.</p>
+  </div>
+
+  <!-- Pipeline Funnel -->
+  <div class="card">
+    <div class="card-title">Contact Pipeline Breakdown</div>
+    <ul class="pipeline-list">
+      <li class="pipeline-item">
+        <span class="pipeline-stage">Customer (WON)</span>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar" style="width:100%"></div></div>
+        <span class="pipeline-count">76</span>
+      </li>
+      <li class="pipeline-item">
+        <span class="pipeline-stage">Lead</span>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar cream" style="width:72%"></div></div>
+        <span class="pipeline-count">55</span>
+      </li>
+      <li class="pipeline-item">
+        <span class="pipeline-stage">Subscriber</span>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar mint" style="width:49%"></div></div>
+        <span class="pipeline-count">37</span>
+      </li>
+      <li class="pipeline-item">
+        <span class="pipeline-stage">Unknown</span>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar muted" style="width:34%"></div></div>
+        <span class="pipeline-count">26</span>
+      </li>
+      <li class="pipeline-item">
+        <span class="pipeline-stage">Evangelist</span>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar muted" style="width:5%"></div></div>
+        <span class="pipeline-count">4</span>
+      </li>
+      <li class="pipeline-item">
+        <span class="pipeline-stage">Sales Qual. Lead</span>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar muted" style="width:3%"></div></div>
+        <span class="pipeline-count">2</span>
+      </li>
+    </ul>
+
+    <div style="margin-top:28px;">
+      <div class="card-title">Time to WON</div>
+      <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:6px;">
+        <span style="font-size:36px; font-weight:700; color:var(--peppermint-deep); letter-spacing:-0.03em;">1.9</span>
+        <span style="font-size:14px; color:var(--ink-muted);">avg days from first → last contact</span>
+      </div>
+      <div style="font-size:12px; color:var(--ink-muted);">Range: 0 – 16 days · Based on 52 WON contacts with full date data</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDITABLE SECTIONS -->
+<div class="editable-area">
+
+  <!-- My Pitch -->
+  <div class="edit-card">
+    <div class="edit-card-header">
+      <span class="edit-card-title">My Pitch Approach</span>
+      <span class="edit-badge" onclick="focusEdit('pitch-text')">✏️ Edit</span>
+    </div>
+    <div
+      id="pitch-text"
+      class="pitch-text"
+      contenteditable="true"
+      data-key="pitchText"
+      placeholder="Describe how you pitch your leads..."
+    >My leads are warm — they've already started their Coverflex registration but haven't completed it. My job is to call them, understand where they got stuck, and guide them through each remaining step until they become active customers. I focus on companies with up to 25 employees in the Portuguese market, using the Self Service flow on the Coverflex website. The conversations are consultative: I listen for pain points, remove blockers, and make the process feel simple and trustworthy.</div>
+  </div>
+
+  <!-- Key Objections / Pain Points (editable) -->
+  <div class="edit-card">
+    <div class="edit-card-header">
+      <span class="edit-card-title">Common Objections I Handle</span>
+      <span class="edit-badge" onclick="addNote('objections-list', 'New objection...')">+ Add</span>
+    </div>
+    <div class="notes-list" id="objections-list">
+      <div class="note-item" data-key="obj-0">
+        <div class="note-dot" style="background:var(--peach)"></div>
+        <div class="note-content" contenteditable="true">"I don't have time right now." — I acknowledge urgency and offer to walk them through the steps in under 10 minutes.</div>
+        <button class="note-delete" onclick="deleteNote(this)">×</button>
+      </div>
+      <div class="note-item" data-key="obj-1">
+        <div class="note-dot" style="background:var(--peach)"></div>
+        <div class="note-content" contenteditable="true">"I'm not sure this is worth the cost." — I focus on the tax optimisation benefit and employee satisfaction angle.</div>
+        <button class="note-delete" onclick="deleteNote(this)">×</button>
+      </div>
+      <div class="note-item" data-key="obj-2">
+        <div class="note-dot" style="background:var(--peach)"></div>
+        <div class="note-content" contenteditable="true">"We already use another tool." — I explain Coverflex's flexibility and ask what's missing from their current setup.</div>
+        <button class="note-delete" onclick="deleteNote(this)">×</button>
+      </div>
+    </div>
+    <button class="add-note-btn" onclick="addNote('objections-list', 'New objection...')">＋ Add objection</button>
+  </div>
+
+  <!-- Notes & Insights (free form) -->
+  <div class="edit-card">
+    <div class="edit-card-header">
+      <span class="edit-card-title">Notes &amp; Insights for Mário</span>
+      <span class="edit-badge" onclick="addNote('notes-list', 'New insight...')">+ Add</span>
+    </div>
+    <div class="notes-list" id="notes-list">
+      <div class="note-item">
+        <div class="note-dot" style="background:var(--peppermint-deep)"></div>
+        <div class="note-content" contenteditable="true">Operational / Admin Burden is by far the #1 pain point raised on calls (31 mentions). Worth building a strong counter-narrative around how Coverflex removes admin overhead.</div>
+        <button class="note-delete" onclick="deleteNote(this)">×</button>
+      </div>
+      <div class="note-item">
+        <div class="note-dot" style="background:var(--peppermint-deep)"></div>
+        <div class="note-content" contenteditable="true">Most contacts convert very quickly — average 1.9 days between first and last contact. The main challenge is reaching them, not convincing them.</div>
+        <button class="note-delete" onclick="deleteNote(this)">×</button>
+      </div>
+      <div class="note-item">
+        <div class="note-dot" style="background:var(--peppermint-deep)"></div>
+        <div class="note-content" contenteditable="true">Add your own insight here...</div>
+        <button class="note-delete" onclick="deleteNote(this)">×</button>
+      </div>
+    </div>
+    <button class="add-note-btn" onclick="addNote('notes-list', 'New insight...')">＋ Add note</button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Coverflex · SDR Dashboard</span>
+  <span>João Campos Ferreira · PT Market</span>
+</footer>
+
+<!-- SAVE INDICATOR -->
+<div class="save-bar" id="saveBar">Changes saved</div>
+
+<script>
+// ── CHART ────────────────────────────────────────────────
+const ctx = document.getElementById('painChart').getContext('2d');
+
+const painData = {
+  labels: [
+    'Operational / Admin Burden',
+    'Cost',
+    'Employee Experience',
+    'Tool Fragmentation',
+    'Compliance & Regulation',
+    'Scalability / Growth',
+    'Internal Decision-Making',
+    'Trust / Perceived Risk',
+    'Timing / Priority'
+  ],
+  datasets: [{
+    data: [31, 11, 4, 3, 2, 2, 2, 1, 1],
+    backgroundColor: [
+      '#FE7165', '#FF8D78', '#FFAA6C', '#71C9C4',
+      '#48B1AB', '#C3DEDF', '#FDBD9A', '#FF8D78', '#FE7165'
+    ],
+    borderRadius: 6,
+    borderSkipped: false,
+  }]
+};
+
+new Chart(ctx, {
+  type: 'bar',
+  data: painData,
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => ` ${ctx.raw} mentions`
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(5,29,46,0.06)' },
+        ticks: { color: '#374858', font: { size: 11, family: 'General Sans' } },
+        border: { display: false }
+      },
+      y: {
+        grid: { display: false },
+        ticks: {
+          color: '#374858',
+          font: { size: 11, family: 'General Sans' },
+          callback: function(val, index) {
+            const label = this.getLabelForValue(val);
+            return label.length > 22 ? label.slice(0, 22) + '…' : label;
+          }
+        },
+        border: { display: false }
+      }
+    }
+  }
+});
+
+// ── PERSISTENCE (localStorage) ───────────────────────────
+const STORAGE_KEY = 'sdr_dashboard_v1';
+let saveTimer = null;
+
+function showSaved() {
+  const bar = document.getElementById('saveBar');
+  bar.classList.add('visible');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => bar.classList.remove('visible'), 2000);
+}
+
+function saveAll() {
+  const data = {};
+
+  // Editable text fields
+  document.querySelectorAll('[data-key]').forEach(el => {
+    data[el.dataset.key] = el.innerHTML;
+  });
+
+  // Note lists
+  ['objections-list', 'notes-list'].forEach(listId => {
+    const items = [];
+    document.querySelectorAll(`#${listId} .note-content`).forEach(el => {
+      items.push(el.innerHTML);
+    });
+    data[listId] = items;
+  });
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  showSaved();
+}
+
+function loadAll() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+
+    // Restore editable text fields
+    Object.keys(data).forEach(key => {
+      const el = document.querySelector(`[data-key="${key}"]`);
+      if (el && typeof data[key] === 'string') el.innerHTML = data[key];
+    });
+
+    // Restore note lists
+    ['objections-list', 'notes-list'].forEach(listId => {
+      if (!Array.isArray(data[listId])) return;
+      const list = document.getElementById(listId);
+      list.innerHTML = '';
+      data[listId].forEach(html => {
+        const dotColor = listId === 'notes-list' ? 'var(--peppermint-deep)' : 'var(--peach)';
+        const item = document.createElement('div');
+        item.className = 'note-item';
+        item.innerHTML = `
+          <div class="note-dot" style="background:${dotColor}"></div>
+          <div class="note-content" contenteditable="true">${html}</div>
+          <button class="note-delete" onclick="deleteNote(this)">×</button>
+        `;
+        list.appendChild(item);
+      });
+    });
+  } catch(e) {}
+}
+
+// ── NOTE MANAGEMENT ──────────────────────────────────────
+function addNote(listId, placeholder) {
+  const list = document.getElementById(listId);
+  const dotColor = listId === 'notes-list' ? 'var(--peppermint-deep)' : 'var(--peach)';
+  const item = document.createElement('div');
+  item.className = 'note-item';
+  item.innerHTML = `
+    <div class="note-dot" style="background:${dotColor}"></div>
+    <div class="note-content" contenteditable="true">${placeholder}</div>
+    <button class="note-delete" onclick="deleteNote(this)">×</button>
+  `;
+  list.appendChild(item);
+  const content = item.querySelector('.note-content');
+  content.focus();
+  // Select placeholder text
+  const range = document.createRange();
+  range.selectNodeContents(content);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  saveAll();
+}
+
+function deleteNote(btn) {
+  btn.closest('.note-item').remove();
+  saveAll();
+}
+
+function focusEdit(id) {
+  const el = document.getElementById(id);
+  if (el) { el.focus(); }
+}
+
+// ── EVENT LISTENERS ──────────────────────────────────────
+document.addEventListener('input', (e) => {
+  if (e.target.isContentEditable) {
+    clearTimeout(window._autosave);
+    window._autosave = setTimeout(saveAll, 800);
+  }
+});
+
+// ── INIT ─────────────────────────────────────────────────
+loadAll();
+</script>
+</body>
+</html>
